@@ -6,6 +6,8 @@ const POSITIONS = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom
 const TYPES = ['success', 'error', 'info', 'warning', 'loading'];
 // Default auto-dismiss time per type in ms. 0 means it stays until dismissed.
 const DURATIONS = { default: 4000, success: 4000, info: 4000, warning: 5000, error: 6000, loading: 0 };
+// Errors and warnings interrupt the screen reader, everything else waits.
+const ASSERTIVE = { error: 1, warning: 1 };
 
 const DEFAULTS = {
   position: 'bottom-right',
@@ -55,6 +57,7 @@ export function createToaster(options) {
   let regions = {};
   let docHidden = false;
   let onVisibility = null;
+  let announcers = null;
 
   function isPaused(pos) {
     const r = regions[pos];
@@ -154,6 +157,31 @@ export function createToaster(options) {
     }
   }
 
+  // Toasts are announced through two persistent, visually hidden live regions
+  // instead of making each toast a live region. Inserting a new live region
+  // together with its text is announced unreliably by several screen readers.
+  function announce(t) {
+    const o = t.opts;
+    const level = o.ariaLive || (ASSERTIVE[o.type] ? 'assertive' : 'polite');
+    if (level === 'off') return;
+    if (!announcers) {
+      announcers = {};
+      ['polite', 'assertive'].forEach((kind) => {
+        const node = el('div', 'tt-sr');
+        node.setAttribute('role', kind === 'polite' ? 'status' : 'alert');
+        node.setAttribute('aria-live', kind);
+        node.setAttribute('aria-atomic', 'true');
+        (cfg.root || document.body).appendChild(node);
+        announcers[kind] = node;
+      });
+    }
+    const node = announcers[level];
+    const text = o.message && o.message.nodeType ? o.message.textContent : o.message;
+    node.textContent = '';
+    // A short delay makes repeated identical messages announce again.
+    setTimeout(() => { node.textContent = [o.title, text].filter(Boolean).join(': '); }, 60);
+  }
+
   function show(message, opts) {
     opts = opts || {};
     if (opts.id != null && toasts.has(String(opts.id))) {
@@ -169,6 +197,7 @@ export function createToaster(options) {
     const r = region(pos);
     if (pos.indexOf('top') === 0) r.list.prepend(t.node);
     else r.list.appendChild(t.node);
+    announce(t);
     arm(t);
     return id;
   }
@@ -178,6 +207,7 @@ export function createToaster(options) {
     if (!t) return false;
     t.opts = { ...t.opts, ...patch };
     render(t);
+    announce(t);
     arm(t);
     return true;
   }
@@ -221,6 +251,11 @@ export function createToaster(options) {
     toasts.clear();
     Object.keys(regions).forEach((pos) => regions[pos].node.remove());
     regions = {};
+    if (announcers) {
+      announcers.polite.remove();
+      announcers.assertive.remove();
+      announcers = null;
+    }
     if (onVisibility) document.removeEventListener('visibilitychange', onVisibility);
     onVisibility = null;
   }
