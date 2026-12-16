@@ -1,0 +1,242 @@
+import { css } from './styles.js';
+import { icons } from './icons.js';
+import { createTimer } from './timer.js';
+
+const POSITIONS = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'];
+const TYPES = ['success', 'error', 'info', 'warning', 'loading'];
+// Default auto-dismiss time per type in ms. 0 means it stays until dismissed.
+const DURATIONS = { default: 4000, success: 4000, info: 4000, warning: 5000, error: 6000, loading: 0 };
+
+const DEFAULTS = {
+  position: 'bottom-right',
+  duration: null,
+  closeButton: true,
+  pauseOnHover: true,
+  pauseOnFocus: true,
+  theme: 'auto',
+  className: '',
+  injectStyles: true,
+  nonce: '',
+  root: null,
+  labels: { region: 'Notifications', close: 'Dismiss notification' },
+};
+
+let uid = 0;
+
+function merge(base, extra) {
+  const out = { ...base, ...extra };
+  out.labels = { ...base.labels, ...(extra && extra.labels) };
+  return out;
+}
+
+function el(tag, className) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  return node;
+}
+
+function reducedMotion() {
+  return typeof window !== 'undefined' && !!window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function injectStyles(nonce) {
+  if (document.getElementById('tiny-toast-css')) return;
+  const style = el('style');
+  style.id = 'tiny-toast-css';
+  if (nonce) style.setAttribute('nonce', nonce);
+  style.textContent = css;
+  document.head.appendChild(style);
+}
+
+export function createToaster(options) {
+  let cfg = merge(DEFAULTS, options);
+  const toasts = new Map();
+  let regions = {};
+  let docHidden = false;
+  let onVisibility = null;
+
+  function isPaused(pos) {
+    const r = regions[pos];
+    return docHidden || (!!r && (r.hover || r.focus));
+  }
+
+  function sync(pos) {
+    const paused = isPaused(pos);
+    toasts.forEach((t) => {
+      if (t.pos === pos && t.timer) paused ? t.timer.pause() : t.timer.resume();
+    });
+  }
+
+  function listen() {
+    if (onVisibility) return;
+    onVisibility = () => {
+      docHidden = document.visibilityState === 'hidden';
+      Object.keys(regions).forEach(sync);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+  }
+
+  function region(pos) {
+    if (regions[pos]) return regions[pos];
+    if (cfg.injectStyles) injectStyles(cfg.nonce);
+    const node = el('section', ('tt-region ' + cfg.className).trim());
+    node.setAttribute('aria-label', cfg.labels.region);
+    node.dataset.position = pos;
+    node.dataset.theme = cfg.theme;
+    const list = el('ol', 'tt-list');
+    node.appendChild(list);
+    const r = { node, list, hover: false, focus: false };
+    node.addEventListener('mouseenter', () => { r.hover = cfg.pauseOnHover; sync(pos); });
+    node.addEventListener('mouseleave', () => { r.hover = false; sync(pos); });
+    node.addEventListener('focusin', () => { r.focus = cfg.pauseOnFocus; sync(pos); });
+    node.addEventListener('focusout', (e) => {
+      if (!node.contains(e.relatedTarget)) { r.focus = false; sync(pos); }
+    });
+    (cfg.root || document.body).appendChild(node);
+    regions[pos] = r;
+    listen();
+    return r;
+  }
+
+  function durationOf(o) {
+    if (o.persistent) return 0;
+    let ms = o.duration;
+    if (ms == null) ms = cfg.duration != null && o.type !== 'loading' ? cfg.duration : DURATIONS[o.type];
+    return ms > 0 && ms !== Infinity ? ms : 0;
+  }
+
+  function arm(t) {
+    if (t.timer) t.timer.clear();
+    t.timer = null;
+    const ms = durationOf(t.opts);
+    if (!ms) return;
+    t.timer = createTimer(() => dismiss(t.id), ms);
+    if (isPaused(t.pos)) t.timer.pause();
+  }
+
+  function render(t) {
+    const o = t.opts;
+    const node = t.node;
+    node.className = ('tt ' + (o.className || '')).trim();
+    node.dataset.type = o.type;
+    node.textContent = '';
+
+    const icon = o.icon === undefined ? icons[o.type] : o.icon;
+    if (icon) {
+      const box = el('span', 'tt-icon');
+      box.setAttribute('aria-hidden', 'true');
+      if (o.icon === undefined) box.innerHTML = icon;
+      else if (icon.nodeType) box.appendChild(icon);
+      else box.textContent = icon;
+      node.appendChild(box);
+    }
+
+    const body = el('div', 'tt-body');
+    if (o.title) {
+      const title = el('p', 'tt-title');
+      title.textContent = o.title;
+      body.appendChild(title);
+    }
+    const msg = el('p', 'tt-msg');
+    if (o.message && o.message.nodeType) msg.appendChild(o.message);
+    else msg.textContent = o.message == null ? '' : String(o.message);
+    body.appendChild(msg);
+    node.appendChild(body);
+
+    if (o.closeButton === undefined ? cfg.closeButton : o.closeButton) {
+      const btn = el('button', 'tt-close');
+      btn.type = 'button';
+      btn.setAttribute('aria-label', cfg.labels.close);
+      btn.innerHTML = icons.close;
+      btn.addEventListener('click', (e) => { e.stopPropagation(); dismiss(t.id); });
+      node.appendChild(btn);
+    }
+  }
+
+  function show(message, opts) {
+    opts = opts || {};
+    if (opts.id != null && toasts.has(String(opts.id))) {
+      update(opts.id, { ...opts, message });
+      return String(opts.id);
+    }
+    const id = opts.id != null ? String(opts.id) : 'tt-' + ++uid;
+    const pos = POSITIONS.indexOf(opts.position) > -1 ? opts.position : cfg.position;
+    const t = { id, pos, opts: { ...opts, type: opts.type || 'default', message }, node: el('li') };
+    t.node.dataset.id = id;
+    toasts.set(id, t);
+    render(t);
+    const r = region(pos);
+    if (pos.indexOf('top') === 0) r.list.prepend(t.node);
+    else r.list.appendChild(t.node);
+    arm(t);
+    return id;
+  }
+
+  function update(id, patch) {
+    const t = toasts.get(String(id));
+    if (!t) return false;
+    t.opts = { ...t.opts, ...patch };
+    render(t);
+    arm(t);
+    return true;
+  }
+
+  function dismiss(id) {
+    if (id === undefined) {
+      Array.from(toasts.keys()).forEach(dismiss);
+      return;
+    }
+    const t = toasts.get(String(id));
+    if (!t) return;
+    toasts.delete(t.id);
+    if (t.timer) t.timer.clear();
+    const node = t.node;
+    node.dataset.state = 'closing';
+    let removed = false;
+    const done = () => {
+      if (removed) return;
+      removed = true;
+      node.remove();
+    };
+    if (reducedMotion()) done();
+    else {
+      node.addEventListener('animationend', done);
+      setTimeout(done, 250);
+    }
+    if (typeof t.opts.onDismiss === 'function') t.opts.onDismiss(t.id);
+  }
+
+  function configure(next) {
+    cfg = merge(cfg, next);
+    Object.keys(regions).forEach((pos) => {
+      regions[pos].node.dataset.theme = cfg.theme;
+      regions[pos].node.setAttribute('aria-label', cfg.labels.region);
+    });
+    return api;
+  }
+
+  function destroy() {
+    toasts.forEach((t) => t.timer && t.timer.clear());
+    toasts.clear();
+    Object.keys(regions).forEach((pos) => regions[pos].node.remove());
+    regions = {};
+    if (onVisibility) document.removeEventListener('visibilitychange', onVisibility);
+    onVisibility = null;
+  }
+
+  const api = (message, opts) => show(message, opts);
+  TYPES.forEach((type) => {
+    api[type] = (message, opts) => show(message, { ...opts, type });
+  });
+  api.show = show;
+  api.update = update;
+  api.dismiss = dismiss;
+  api.configure = configure;
+  api.destroy = destroy;
+  api.isActive = (id) => toasts.has(String(id));
+  return api;
+}
+
+export const toast = createToaster();
+export default toast;
