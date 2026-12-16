@@ -7,8 +7,10 @@
   "module": "dist/tiny-toast.mjs",
   "unpkg": "dist/tiny-toast.min.js",
   "jsdelivr": "dist/tiny-toast.min.js",
+  "types": "types/index.d.ts",
   "exports": {
     ".": {
+      "types": "./types/index.d.ts",
       "import": "./dist/tiny-toast.mjs",
       "require": "./dist/tiny-toast.umd.js"
     },
@@ -18,6 +20,7 @@
   "files": [
     "dist",
     "src",
+    "types",
     "README.md",
     "LICENSE"
   ],
