@@ -13,6 +13,8 @@ const ASSERTIVE = { error: 1, warning: 1 };
 const DEFAULTS = {
   position: 'bottom-right',
   duration: null,
+  maxVisible: 3,
+  overflow: 'dismiss',
   closeButton: true,
   dismissOnClick: true,
   swipeToDismiss: true,
@@ -255,12 +257,48 @@ export function createToaster(options) {
     toasts.set(id, t);
     render(t);
     bind(t);
-    const r = region(pos);
-    if (pos.indexOf('top') === 0) r.list.prepend(t.node);
+    if (cfg.overflow === 'queue' && visibleIn(pos) > limit()) {
+      // Wait for a free slot; the timer starts once the toast is visible.
+      t.queued = true;
+      return id;
+    }
+    mount(t);
+    let extra = visibleIn(pos) - limit();
+    toasts.forEach((other) => {
+      if (extra > 0 && other.pos === pos && !other.queued && other !== t) {
+        extra--;
+        dismiss(other.id);
+      }
+    });
+    return id;
+  }
+
+  function limit() {
+    return cfg.maxVisible > 0 ? cfg.maxVisible : Infinity;
+  }
+
+  function visibleIn(pos) {
+    let n = 0;
+    toasts.forEach((t) => { if (t.pos === pos && !t.queued) n++; });
+    return n;
+  }
+
+  function mount(t) {
+    const r = region(t.pos);
+    if (t.pos.indexOf('top') === 0) r.list.prepend(t.node);
     else r.list.appendChild(t.node);
     announce(t);
     arm(t);
-    return id;
+  }
+
+  // Show queued toasts for a position while there is room.
+  function fill(pos) {
+    toasts.forEach((t) => {
+      if (t.queued && t.pos === pos && visibleIn(pos) < limit()) {
+        t.queued = false;
+        mount(t);
+      }
+    });
   }
 
   function update(id, patch) {
@@ -268,8 +306,10 @@ export function createToaster(options) {
     if (!t) return false;
     t.opts = { ...t.opts, ...patch };
     render(t);
-    announce(t);
-    arm(t);
+    if (!t.queued) {
+      announce(t);
+      arm(t);
+    }
     return true;
   }
 
@@ -282,6 +322,8 @@ export function createToaster(options) {
     if (!t) return;
     toasts.delete(t.id);
     if (t.timer) t.timer.clear();
+    if (typeof t.opts.onDismiss === 'function') t.opts.onDismiss(t.id);
+    if (t.queued) return;
     const node = t.node;
     if (node.contains(document.activeElement)) {
       let next = node.nextElementSibling || node.previousElementSibling;
@@ -302,7 +344,7 @@ export function createToaster(options) {
       node.addEventListener('animationend', done);
       setTimeout(done, 250);
     }
-    if (typeof t.opts.onDismiss === 'function') t.opts.onDismiss(t.id);
+    fill(t.pos);
   }
 
   function configure(next) {
