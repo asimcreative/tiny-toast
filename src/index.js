@@ -347,6 +347,26 @@ export function createToaster(options) {
     fill(t.pos);
   }
 
+  // Show a loading toast that turns into success or error when the promise
+  // settles. Messages can be strings or functions of the result/error.
+  // Returning null, undefined or false from a message dismisses the toast.
+  function promise(input, msgs, opts) {
+    msgs = msgs || {};
+    opts = opts || {};
+    const p = typeof input === 'function' ? input() : input;
+    const id = show(msgs.loading == null ? 'Loading…' : msgs.loading, { ...opts, type: 'loading' });
+    const settle = (type, msg, value) => {
+      const text = typeof msg === 'function' ? msg(value) : msg;
+      if (text == null || text === false) dismiss(id);
+      else update(id, { ...opts, type, message: text, duration: opts.duration });
+    };
+    Promise.resolve(p).then(
+      (value) => settle('success', msgs.success, value),
+      (err) => settle('error', msgs.error, err),
+    );
+    return p;
+  }
+
   function configure(next) {
     cfg = merge(cfg, next);
     Object.keys(regions).forEach((pos) => {
@@ -380,6 +400,7 @@ export function createToaster(options) {
   api.show = show;
   api.update = update;
   api.dismiss = dismiss;
+  api.promise = promise;
   api.configure = configure;
   api.destroy = destroy;
   api.isActive = (id) => toasts.has(String(id));
