@@ -1,0 +1,34 @@
+{
+  "name": "@asimcreative/tiny-toast",
+  "version": "1.0.0",
+  "description": "Tiny, dependency-free toast notifications for any website: success, error, info, warning, loading and promise toasts with swipe to dismiss, stacking limits, ARIA live announcements, pause on hover and RTL (Urdu) support.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "toast",
+    "toast notifications",
+    "notifications",
+    "snackbar",
+    "vanilla js",
+    "no dependencies",
+    "accessible",
+    "aria-live",
+    "rtl",
+    "urdu"
+  ],
+  "author": "Muhammad Asim Saleem (https://www.asimsaleem.dev)",
+  "license": "MIT",
+  "homepage": "https://asimcreative.github.io/tiny-toast/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asimcreative/tiny-toast.git"
+  },
+  "bugs": {
+    "url": "https://github.com/asimcreative/tiny-toast/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
