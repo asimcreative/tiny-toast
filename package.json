@@ -3,7 +3,27 @@
   "version": "1.0.0",
   "description": "Tiny, dependency-free toast notifications for any website: success, error, info, warning, loading and promise toasts with swipe to dismiss, stacking limits, ARIA live announcements, pause on hover and RTL (Urdu) support.",
   "type": "module",
+  "main": "dist/tiny-toast.umd.js",
+  "module": "dist/tiny-toast.mjs",
+  "unpkg": "dist/tiny-toast.min.js",
+  "jsdelivr": "dist/tiny-toast.min.js",
+  "exports": {
+    ".": {
+      "import": "./dist/tiny-toast.mjs",
+      "require": "./dist/tiny-toast.umd.js"
+    },
+    "./css": "./dist/tiny-toast.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
   "scripts": {
+    "build": "node scripts/build.js",
     "test": "node --test test/*.test.js"
   },
   "keywords": [
@@ -30,5 +50,12 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "jsdom": "^26.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
