@@ -19,6 +19,7 @@ const DEFAULTS = {
   pauseOnHover: true,
   pauseOnFocus: true,
   theme: 'auto',
+  hotkey: 'alt+t',
   className: '',
   injectStyles: true,
   nonce: '',
@@ -38,6 +39,13 @@ function el(tag, className) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   return node;
+}
+
+function hotkeyMatches(e, combo) {
+  const keys = combo.toLowerCase().split('+');
+  const key = keys.pop();
+  const hit = (e.key || '').toLowerCase() === key || e.code === 'Key' + key.toUpperCase();
+  return hit && ['alt', 'ctrl', 'shift', 'meta'].every((m) => !!e[m + 'Key'] === keys.indexOf(m) > -1);
 }
 
 function reducedMotion() {
@@ -61,6 +69,8 @@ export function createToaster(options) {
   let docHidden = false;
   let onVisibility = null;
   let announcers = null;
+  let onKey = null;
+  let lastFocus = null;
 
   function isPaused(pos) {
     const r = regions[pos];
@@ -74,8 +84,24 @@ export function createToaster(options) {
     });
   }
 
+  function newest() {
+    const list = Array.from(toasts.values());
+    return list.length ? list[list.length - 1].node : null;
+  }
+
   function listen() {
     if (onVisibility) return;
+    // Hotkey (Alt+T by default) jumps to the newest toast so keyboard users
+    // can reach notifications without tabbing through the whole page.
+    onKey = (e) => {
+      if (!cfg.hotkey || !hotkeyMatches(e, cfg.hotkey)) return;
+      const node = newest();
+      if (node) {
+        e.preventDefault();
+        node.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
     onVisibility = () => {
       docHidden = document.visibilityState === 'hidden';
       Object.keys(regions).forEach(sync);
@@ -88,6 +114,7 @@ export function createToaster(options) {
     if (cfg.injectStyles) injectStyles(cfg.nonce);
     const node = el('section', ('tt-region ' + cfg.className).trim());
     node.setAttribute('aria-label', cfg.labels.region);
+    if (cfg.hotkey) node.setAttribute('aria-keyshortcuts', cfg.hotkey.replace(/\b\w/g, (c) => c.toUpperCase()));
     node.dataset.position = pos;
     node.dataset.theme = cfg.theme;
     const list = el('ol', 'tt-list');
@@ -95,7 +122,13 @@ export function createToaster(options) {
     const r = { node, list, hover: false, focus: false };
     node.addEventListener('mouseenter', () => { r.hover = cfg.pauseOnHover; sync(pos); });
     node.addEventListener('mouseleave', () => { r.hover = false; sync(pos); });
-    node.addEventListener('focusin', () => { r.focus = cfg.pauseOnFocus; sync(pos); });
+    node.addEventListener('focusin', (e) => {
+      // Remember where focus came from so it can go back there when the
+      // last focused toast is dismissed.
+      if (e.relatedTarget && !node.contains(e.relatedTarget)) lastFocus = e.relatedTarget;
+      r.focus = cfg.pauseOnFocus;
+      sync(pos);
+    });
     node.addEventListener('focusout', (e) => {
       if (!node.contains(e.relatedTarget)) { r.focus = false; sync(pos); }
     });
@@ -195,6 +228,13 @@ export function createToaster(options) {
     const swipe = pick(t, 'swipeToDismiss')
       ? swipeable(node, () => dismiss(t.id))
       : null;
+    node.tabIndex = 0;
+    node.addEventListener('keydown', (e) => {
+      if ((e.key === 'Escape' || e.key === 'Delete') && e.target === node) {
+        e.preventDefault();
+        dismiss(t.id);
+      }
+    });
     node.addEventListener('click', (e) => {
       if (swipe && swipe.moved()) return;
       if (e.target.closest && e.target.closest('a,button,input,select,textarea')) return;
@@ -243,6 +283,13 @@ export function createToaster(options) {
     toasts.delete(t.id);
     if (t.timer) t.timer.clear();
     const node = t.node;
+    if (node.contains(document.activeElement)) {
+      let next = node.nextElementSibling || node.previousElementSibling;
+      while (next && next.dataset.state === 'closing') next = next.nextElementSibling;
+      if (next) next.focus();
+      else if (lastFocus && lastFocus.isConnected) lastFocus.focus();
+      else node.blur();
+    }
     node.dataset.state = 'closing';
     let removed = false;
     const done = () => {
@@ -277,8 +324,11 @@ export function createToaster(options) {
       announcers.assertive.remove();
       announcers = null;
     }
-    if (onVisibility) document.removeEventListener('visibilitychange', onVisibility);
-    onVisibility = null;
+    if (onVisibility) {
+      document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('keydown', onKey);
+    }
+    onVisibility = onKey = lastFocus = null;
   }
 
   const api = (message, opts) => show(message, opts);
