@@ -2,7 +2,6 @@
 
 Tiny, dependency-free toast notifications for any website. Success, error, info, warning, loading and promise toasts with swipe to dismiss, stacking limits, screen reader announcements, pause on hover and right-to-left (Urdu) support, all under 6 kB min+gzip.
 
-[![npm](https://img.shields.io/npm/v/@asimcreative/tiny-toast.svg)](https://www.npmjs.com/package/@asimcreative/tiny-toast)
 [![size](https://img.shields.io/badge/min%2Bgzip-under%206%20kB-00a67d.svg)](#size)
 [![dependencies](https://img.shields.io/badge/dependencies-0-00a67d.svg)](package.json)
 [![types](https://img.shields.io/badge/types-included-3178c6.svg)](types/index.d.ts)
@@ -35,13 +34,15 @@ toast.promise(saveSettings(), {
 - Right to left: follows `<html dir="rtl">`, with per-toast `dir` and `lang`
 - Light, dark and system themes; every colour and size is a CSS variable
 - Respects `prefers-reduced-motion`
-- No dependencies, TypeScript declarations included, works from npm or a script tag
+- No dependencies, TypeScript declarations included, works as an ES or CommonJS module or from a script tag
 
 ## Install
 
 ```bash
-npm install @asimcreative/tiny-toast
+npm install github:asimcreative/tiny-toast
 ```
+
+Not on npm yet, so npm installs it straight from GitHub.
 
 ```js
 import toast, { createToaster } from '@asimcreative/tiny-toast';
@@ -52,7 +53,7 @@ CommonJS also works: `const toast = require('@asimcreative/tiny-toast');`
 ### Script tag
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@asimcreative/tiny-toast@1/dist/tiny-toast.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/asimcreative/tiny-toast@v1.0.1/dist/tiny-toast.min.js"></script>
 <script>
   tinyToast.success('Saved');
 </script>
