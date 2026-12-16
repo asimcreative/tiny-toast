@@ -1,6 +1,7 @@
 import { css } from './styles.js';
 import { icons } from './icons.js';
 import { createTimer } from './timer.js';
+import { swipeable } from './gestures.js';
 
 const POSITIONS = ['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'];
 const TYPES = ['success', 'error', 'info', 'warning', 'loading'];
@@ -13,6 +14,8 @@ const DEFAULTS = {
   position: 'bottom-right',
   duration: null,
   closeButton: true,
+  dismissOnClick: true,
+  swipeToDismiss: true,
   pauseOnHover: true,
   pauseOnFocus: true,
   theme: 'auto',
@@ -147,7 +150,7 @@ export function createToaster(options) {
     body.appendChild(msg);
     node.appendChild(body);
 
-    if (o.closeButton === undefined ? cfg.closeButton : o.closeButton) {
+    if (pick(t, 'closeButton')) {
       const btn = el('button', 'tt-close');
       btn.type = 'button';
       btn.setAttribute('aria-label', cfg.labels.close);
@@ -182,6 +185,23 @@ export function createToaster(options) {
     setTimeout(() => { node.textContent = [o.title, text].filter(Boolean).join(': '); }, 60);
   }
 
+  function pick(t, key) {
+    return t.opts[key] === undefined ? cfg[key] : t.opts[key];
+  }
+
+  // Listeners live on the <li> itself so they survive re-renders on update.
+  function bind(t) {
+    const node = t.node;
+    const swipe = pick(t, 'swipeToDismiss')
+      ? swipeable(node, () => dismiss(t.id))
+      : null;
+    node.addEventListener('click', (e) => {
+      if (swipe && swipe.moved()) return;
+      if (e.target.closest && e.target.closest('a,button,input,select,textarea')) return;
+      if (pick(t, 'dismissOnClick')) dismiss(t.id);
+    });
+  }
+
   function show(message, opts) {
     opts = opts || {};
     if (opts.id != null && toasts.has(String(opts.id))) {
@@ -194,6 +214,7 @@ export function createToaster(options) {
     t.node.dataset.id = id;
     toasts.set(id, t);
     render(t);
+    bind(t);
     const r = region(pos);
     if (pos.indexOf('top') === 0) r.list.prepend(t.node);
     else r.list.appendChild(t.node);
