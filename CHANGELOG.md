@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-16
+
+### Changed
+
+- The README and demo page now install from GitHub (`npm install github:asimcreative/tiny-toast`) because the package is not on npm yet. The npm badge and npm link are gone, and the CDN snippet now points to the file in this repository through jsDelivr's GitHub endpoint.
+- Rebuilt `dist/` for the new version banner. No code changes.
+
 ## 1.0.0 - 2026-12-16
 
 First release.
