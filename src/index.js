@@ -51,6 +51,10 @@ function hotkeyMatches(e, combo) {
   return hit && ['alt', 'ctrl', 'shift', 'meta'].every((m) => !!e[m + 'Key'] === keys.indexOf(m) > -1);
 }
 
+function hovered(node) {
+  try { return node.matches(':hover'); } catch (e) { return false; }
+}
+
 function reducedMotion() {
   return typeof window !== 'undefined' && !!window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -104,7 +108,7 @@ export function createToaster(options) {
   }
 
   function newest() {
-    const list = Array.from(toasts.values());
+    const list = Array.from(toasts.values()).filter((t) => !t.queued);
     return list.length ? list[list.length - 1].node : null;
   }
 
@@ -234,6 +238,8 @@ export function createToaster(options) {
         node.setAttribute('role', kind === 'polite' ? 'status' : 'alert');
         node.setAttribute('aria-live', kind);
         node.setAttribute('aria-atomic', 'true');
+        // Inline so it stays hidden even when the stylesheet is not injected.
+        node.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
         (cfg.root || document.body).appendChild(node);
         announcers[kind] = node;
       });
@@ -257,7 +263,7 @@ export function createToaster(options) {
       : null;
     node.tabIndex = 0;
     node.addEventListener('keydown', (e) => {
-      if ((e.key === 'Escape' || e.key === 'Delete') && e.target === node) {
+      if (e.key === 'Escape' || (e.key === 'Delete' && e.target === node)) {
         e.preventDefault();
         dismiss(t.id);
       }
@@ -350,9 +356,12 @@ export function createToaster(options) {
     if (typeof t.opts.onDismiss === 'function') t.opts.onDismiss(t.id);
     if (t.queued) return;
     const node = t.node;
+    const r = regions[t.pos];
     if (node.contains(document.activeElement)) {
-      let next = node.nextElementSibling || node.previousElementSibling;
-      while (next && next.dataset.state === 'closing') next = next.nextElementSibling;
+      // Move focus to a neighbouring toast, or back to where it came from.
+      const items = Array.from(r.list.children).filter((n) => n.dataset.state !== 'closing');
+      const at = items.indexOf(node);
+      const next = items[at + 1] || items[at - 1];
       if (next) next.focus();
       else if (lastFocus && lastFocus.isConnected) lastFocus.focus();
       else node.blur();
@@ -363,6 +372,12 @@ export function createToaster(options) {
       if (removed) return;
       removed = true;
       node.remove();
+      // mouseleave never fires if the toast under the pointer disappears,
+      // so check the real hover state before keeping timers paused.
+      if (r.hover && !hovered(r.node)) {
+        r.hover = false;
+        sync(t.pos);
+      }
     };
     if (reducedMotion()) done();
     else {
