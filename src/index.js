@@ -21,6 +21,7 @@ const DEFAULTS = {
   pauseOnHover: true,
   pauseOnFocus: true,
   theme: 'auto',
+  dir: 'auto',
   hotkey: 'alt+t',
   className: '',
   injectStyles: true,
@@ -86,6 +87,22 @@ export function createToaster(options) {
     });
   }
 
+  // 'auto' follows <html dir> (or <body dir>), so an Urdu or Arabic page
+  // gets right-to-left toasts without any configuration.
+  function direction() {
+    if (cfg.dir === 'rtl' || cfg.dir === 'ltr') return cfg.dir;
+    const d = (document.documentElement.getAttribute('dir') || (document.body && document.body.getAttribute('dir')) || '').toLowerCase();
+    return d === 'rtl' ? 'rtl' : 'ltr';
+  }
+
+  // Accepts physical positions plus logical ones: top-start, bottom-end...
+  function resolvePosition(p) {
+    if (typeof p !== 'string') return null;
+    const rtl = direction() === 'rtl';
+    p = p.replace('start', rtl ? 'right' : 'left').replace('end', rtl ? 'left' : 'right');
+    return POSITIONS.indexOf(p) > -1 ? p : null;
+  }
+
   function newest() {
     const list = Array.from(toasts.values());
     return list.length ? list[list.length - 1].node : null;
@@ -119,6 +136,7 @@ export function createToaster(options) {
     if (cfg.hotkey) node.setAttribute('aria-keyshortcuts', cfg.hotkey.replace(/\b\w/g, (c) => c.toUpperCase()));
     node.dataset.position = pos;
     node.dataset.theme = cfg.theme;
+    node.dir = direction();
     const list = el('ol', 'tt-list');
     node.appendChild(list);
     const r = { node, list, hover: false, focus: false };
@@ -161,6 +179,13 @@ export function createToaster(options) {
     const node = t.node;
     node.className = ('tt ' + (o.className || '')).trim();
     node.dataset.type = o.type;
+    // Per-toast direction and language, e.g. { dir: 'rtl', lang: 'ur' } for
+    // an Urdu message on an English page. 'auto' lets the browser decide
+    // from the first strong character of the text.
+    if (o.dir) node.dir = o.dir;
+    else node.removeAttribute('dir');
+    if (o.lang) node.lang = o.lang;
+    else node.removeAttribute('lang');
     node.textContent = '';
 
     const icon = o.icon === undefined ? icons[o.type] : o.icon;
@@ -251,7 +276,7 @@ export function createToaster(options) {
       return String(opts.id);
     }
     const id = opts.id != null ? String(opts.id) : 'tt-' + ++uid;
-    const pos = POSITIONS.indexOf(opts.position) > -1 ? opts.position : cfg.position;
+    const pos = resolvePosition(opts.position) || resolvePosition(cfg.position) || 'bottom-right';
     const t = { id, pos, opts: { ...opts, type: opts.type || 'default', message }, node: el('li') };
     t.node.dataset.id = id;
     toasts.set(id, t);
@@ -371,6 +396,7 @@ export function createToaster(options) {
     cfg = merge(cfg, next);
     Object.keys(regions).forEach((pos) => {
       regions[pos].node.dataset.theme = cfg.theme;
+      regions[pos].node.dir = direction();
       regions[pos].node.setAttribute('aria-label', cfg.labels.region);
     });
     return api;
