@@ -2,6 +2,7 @@
 
 Tiny, dependency-free toast notifications for any website. Success, error, info, warning, loading and promise toasts with swipe to dismiss, stacking limits, screen reader announcements, pause on hover and right-to-left (Urdu) support, all under 6 kB min+gzip.
 
+[![CI](https://github.com/asimcreative/tiny-toast/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/tiny-toast/actions/workflows/ci.yml)
 [![size](https://img.shields.io/badge/min%2Bgzip-under%206%20kB-00a67d.svg)](#size)
 [![dependencies](https://img.shields.io/badge/dependencies-0-00a67d.svg)](package.json)
 [![types](https://img.shields.io/badge/types-included-3178c6.svg)](types/index.d.ts)
