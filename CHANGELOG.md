@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## 1.0.2 - 2026-12-17
+
+### Fixed
+
+- Demo page: the "Your configuration" code panel in the playground now runs the full height of the controls next to it, so the two columns end on the same line instead of leaving a large empty area under the code. The Accessibility card next to the options table is stretched the same way. On narrow screens the columns still stack.
+
+### Changed
+
+- Rebuilt `dist/` for the new version banner. No library code changes.
+
 ## 1.0.1 - 2026-12-16
 
 ### Changed
