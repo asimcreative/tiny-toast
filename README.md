@@ -1,10 +1,16 @@
-# tiny-toast
+# tiny-toast: toast notifications in vanilla JavaScript
 
-Tiny, dependency-free toast notifications for any website. Success, error, info, warning, loading and promise toasts with swipe to dismiss, stacking limits, screen reader announcements, pause on hover and right-to-left (Urdu) support, all under 6 kB min+gzip.
+tiny-toast is a free, open-source toast notification library for websites that shows success, error, info, warning, loading and promise toasts without any framework. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev), has no dependencies and works from npm or a single script tag.
+
+Success, error, info, warning, loading and promise toasts with swipe to dismiss, stacking limits, screen reader announcements, pause on hover and right-to-left (Urdu) support, all under 6 kB min+gzip.
 
 [![CI](https://github.com/asimcreative/tiny-toast/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/tiny-toast/actions/workflows/ci.yml) [![size](https://img.shields.io/badge/min%2Bgzip-under%206%20kB-00a67d.svg)](#size) [![dependencies](https://img.shields.io/badge/dependencies-0-00a67d.svg)](package.json) [![types](https://img.shields.io/badge/types-included-3178c6.svg)](types/index.d.ts) [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Live demo and playground:** https://asimcreative.github.io/tiny-toast/
+
+**Install:** `npm install github:asimcreative/tiny-toast`
+
+[![tiny-toast demo page showing a success toast and a loading toast in the bottom-right corner](docs/screenshot.webp)](https://asimcreative.github.io/tiny-toast/)
 
 ```js
 import toast from '@asimcreative/tiny-toast';
@@ -243,6 +249,32 @@ Source is in `src/` as plain ES modules. `dist/` is committed so the demo page a
 ## Contributing
 
 Issues and pull requests are welcome. Please keep it small and dependency-free: add a test for any behaviour change, run `npm test` and `npm run build`, and keep the size budget in mind. For larger changes, open an issue first to talk it through.
+
+## FAQ
+
+### Is tiny-toast free?
+
+Yes. It is open source under the MIT licence, so you can use it in personal and commercial projects for free.
+
+### How do I show a toast notification in JavaScript?
+
+Import it (or load the script tag build) and call `toast.success('Profile saved')`. There are also `error`, `info`, `warning` and `loading` helpers and a plain `toast()`.
+
+### Can it show a loading toast while a request runs?
+
+Yes. `toast.promise()` shows a loading toast and turns it into a success or error toast when your promise settles (see [Promise helper](#promise-helper)).
+
+### Are the toasts accessible to screen readers?
+
+Yes. Toasts are announced through ARIA live regions, polite for most types and assertive for errors and warnings. Alt+T jumps to the newest toast and Escape closes it.
+
+### Does it support right-to-left languages such as Urdu?
+
+Yes. It follows `<html dir="rtl">` automatically, and each toast can set its own `dir` and `lang` for mixed pages.
+
+### How big is it, and does it need jQuery?
+
+It has no dependencies. The minified build with styles included is under 6 kB min+gzip, and a test fails if a build goes over that budget.
 
 ## License
 
