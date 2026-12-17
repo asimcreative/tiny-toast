@@ -56,7 +56,7 @@ CommonJS also works: `const toast = require('@asimcreative/tiny-toast');`
 ### Script tag
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/asimcreative/tiny-toast@v1.0.1/dist/tiny-toast.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/asimcreative/tiny-toast@v1.0.2/dist/tiny-toast.min.js"></script>
 <script>
   tinyToast.success('Saved');
 </script>
