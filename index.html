@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>tiny-toast: tiny, accessible toast notifications in vanilla JavaScript</title>
-  <meta name="description" content="A dependency-free toast notification library under 6 kB gzip: success, error, info, warning, loading and promise toasts with swipe to dismiss, stacking limits, ARIA live announcements, pause on hover and RTL (Urdu) support.">
+  <title>Toast Notifications in Vanilla JavaScript | tiny-toast</title>
+  <meta name="description" content="Free JavaScript toast notification library: success, error, loading and promise toasts, swipe to dismiss, screen reader support, RTL. No dependencies.">
   <meta name="author" content="Muhammad Asim Saleem">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#030807" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="tiny-toast">
-  <meta property="og:title" content="tiny-toast: tiny, accessible toast notifications">
+  <meta property="og:title" content="Toast Notifications in Vanilla JavaScript | tiny-toast">
   <meta property="og:description" content="Dependency-free toasts under 6 kB gzip with promise helper, swipe to dismiss, ARIA live regions and RTL support.">
   <meta property="og:url" content="https://asimcreative.github.io/tiny-toast/">
   <meta property="og:image" content="https://asimcreative.github.io/tiny-toast/demo/og.png">
@@ -22,20 +22,47 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="tiny-toast: toast notifications in vanilla JavaScript">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="tiny-toast: tiny, accessible toast notifications">
+  <meta name="twitter:title" content="Toast Notifications in Vanilla JavaScript | tiny-toast">
   <meta name="twitter:description" content="Dependency-free toasts under 6 kB gzip with promise helper, swipe to dismiss, ARIA live regions and RTL support.">
   <meta name="twitter:image" content="https://asimcreative.github.io/tiny-toast/demo/og.png">
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareSourceCode",
-    "name": "tiny-toast",
-    "description": "Tiny, dependency-free toast notifications with accessibility and RTL support.",
-    "codeRepository": "https://github.com/asimcreative/tiny-toast",
-    "programmingLanguage": "JavaScript",
-    "license": "https://opensource.org/licenses/MIT",
-    "author": { "@type": "Person", "name": "Muhammad Asim Saleem", "url": "https://www.asimsaleem.dev" }
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "tiny-toast",
+        "alternateName": "Toast notifications in vanilla JavaScript",
+        "url": "https://asimcreative.github.io/tiny-toast/",
+        "description": "Free, open-source toast notification library in vanilla JavaScript: success, error, info, warning, loading and promise toasts with swipe to dismiss, stacking limits, screen reader announcements and right-to-left (Urdu) support. No dependencies, under 6 kB min+gzip.",
+        "codeRepository": "https://github.com/asimcreative/tiny-toast",
+        "programmingLanguage": "JavaScript",
+        "runtimePlatform": "Web browser",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any (web browser)",
+        "isAccessibleForFree": true,
+        "license": "https://opensource.org/licenses/MIT",
+        "image": "https://asimcreative.github.io/tiny-toast/demo/og.png",
+        "author": {
+          "@type": "Person",
+          "name": "Muhammad Asim Saleem",
+          "url": "https://www.asimsaleem.dev",
+          "sameAs": ["https://github.com/asimcreative", "https://www.linkedin.com/in/asimcreative"]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {"@type": "Question", "name": "Is tiny-toast free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is open source under the MIT licence, so you can use it in personal and commercial projects for free."}},
+          {"@type": "Question", "name": "How do I show a toast notification in JavaScript?", "acceptedAnswer": {"@type": "Answer", "text": "Import it (or load the script tag build) and call toast.success('Profile saved'). There are also error, info, warning and loading helpers and a plain toast()."}},
+          {"@type": "Question", "name": "Can it show a loading toast while a request runs?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. toast.promise() shows a loading toast and turns it into a success or error toast when your promise settles."}},
+          {"@type": "Question", "name": "Are the toasts accessible to screen readers?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Toasts are announced through ARIA live regions, polite for most types and assertive for errors and warnings. Alt+T jumps to the newest toast and Escape closes it."}},
+          {"@type": "Question", "name": "Does it support right-to-left languages such as Urdu?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It follows <html dir=\"rtl\"> automatically, and each toast can set its own dir and lang for mixed pages."}},
+          {"@type": "Question", "name": "How big is it, and does it need jQuery?", "acceptedAnswer": {"@type": "Answer", "text": "It has no dependencies. The minified build with styles included is under 6 kB min+gzip, and a test fails if a build goes over that budget."}}
+        ]
+      }
+    ]
   }
   </script>
 
@@ -108,8 +135,8 @@
     <section class="hero">
       <div class="wrap">
         <span class="eyebrow"><b>v1.0.1</b> zero dependencies, MIT</span>
-        <h1>Toast notifications,<br><span>tiny</span> and accessible</h1>
-        <p class="lead">Success, error, info, warning, loading and promise toasts in under 6 kB gzip. Screen reader announcements, keyboard support, swipe to dismiss and right-to-left layouts are built in.</p>
+        <h1>Toast notifications<br><span>in vanilla JavaScript</span></h1>
+        <p class="lead">tiny-toast is a free, open-source toast notification library for websites that shows success, error, info, warning, loading and promise toasts in under 6 kB gzip. Screen reader announcements, keyboard support, swipe to dismiss and right-to-left layouts are built in.</p>
         <div class="hero-actions">
           <button class="btn btn-primary" type="button" id="hero-try">Show me a toast</button>
           <button class="btn" type="button" id="hero-promise">Try a promise toast</button>
@@ -234,7 +261,7 @@
         <div class="section-head">
           <h2 id="features-title">What you get</h2>
         </div>
-        <div class="grid grid-3">
+        <div class="grid grid-6">
           <div class="card feature"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg><h3>Promise helper</h3><p><code>toast.promise()</code> shows a loading toast and turns it into success or error when your request settles.</p></div>
           <div class="card feature"><svg class="icon" aria-hidden="true"><use href="#i-a11y"/></svg><h3>Accessible by default</h3><p>Polite or assertive live regions by type, a labelled region, Alt+T to jump to toasts, Escape to close and focus restore.</p></div>
           <div class="card feature"><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg><h3>Swipe, click, hover</h3><p>Swipe or click to dismiss. Timers pause while you hover, while a toast has focus and while the tab is hidden.</p></div>
@@ -251,8 +278,7 @@
           <h2 id="usage-title">Usage</h2>
           <p>Install with npm from GitHub or drop in a single script tag. Styles are injected for you.</p>
         </div>
-        <div class="examples">
-          <div class="grid grid-2">
+        <div class="grid grid-code">
             <div class="code">
               <div class="code-head"><span>ES module</span><button class="btn btn-sm copy" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="label-text">Copy</span></button></div>
 <pre><code data-lang="js">import toast from '@asimcreative/tiny-toast';
@@ -272,8 +298,6 @@ toast.info('New version available', { persistent: true });</code></pre>
   tinyToast.warning('Your session ends in 2 minutes');
 &lt;/script&gt;</code></pre>
             </div>
-          </div>
-          <div class="grid grid-2">
             <div class="code">
               <div class="code-head"><span>Promise toast</span><button class="btn btn-sm copy" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="label-text">Copy</span></button></div>
 <pre><code data-lang="js">const user = await toast.promise(
@@ -295,8 +319,6 @@ toast.update(id, { type: 'success', message: 'Export ready' });
 toast.dismiss(id); // one toast
 toast.dismiss();   // all toasts</code></pre>
             </div>
-          </div>
-          <div class="grid grid-2">
             <div class="code">
               <div class="code-head"><span>Urdu, right to left</span><button class="btn btn-sm copy" type="button" data-copy><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="label-text">Copy</span></button></div>
 <pre><code data-lang="js">// On a page with &lt;html dir="rtl" lang="ur"&gt; toasts flip automatically.
@@ -318,13 +340,13 @@ toast.success('آپ کی تبدیلیاں محفوظ ہو گئیں', { lang: 'ur
 }
 .tt[lang="ur"] { --tt-font: "Noto Nastaliq Urdu", serif; }</code></pre>
             </div>
-          </div>
         </div>
       </div>
     </section>
 
     <section id="options" aria-labelledby="options-title">
-      <div class="wrap">
+      <div class="wrap grid grid-2">
+        <div>
         <div class="section-head">
           <h2 id="options-title">Common options</h2>
           <p>Global options go to <code>toast.configure()</code> or <code>createToaster()</code>. The full list is in the <a href="https://github.com/asimcreative/tiny-toast#options">README</a>.</p>
@@ -343,11 +365,8 @@ toast.success('آپ کی تبدیلیاں محفوظ ہو گئیں', { lang: 'ur
             </tbody>
           </table>
         </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="a11y-title">
-      <div class="wrap">
+        </div>
+        <div>
         <div class="section-head">
           <h2 id="a11y-title">Accessibility</h2>
         </div>
@@ -358,6 +377,22 @@ toast.success('آپ کی تبدیلیاں محفوظ ہو گئیں', { lang: 'ur
             <li><strong>Time to read.</strong> Timers pause on hover, on focus and while the tab is hidden, and any toast can be made persistent.</li>
             <li><strong>Calm motion.</strong> Animations are removed when the system asks for reduced motion.</li>
           </ul>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="section-head"><h2 id="faq-title">About tiny-toast and FAQ</h2></div>
+        <p class="about">tiny-toast is a small, MIT-licensed JavaScript library by <a href="https://www.asimsaleem.dev">Muhammad Asim Saleem</a> for toast notifications (also called snackbars or notification popups) on any website. It does not depend on any framework: call it from plain JavaScript through ES module, CommonJS or script tag builds, with TypeScript declarations included.</p>
+        <div class="grid grid-3">
+          <div class="card faq"><h3>Is tiny-toast free?</h3><p>Yes. It is open source under the MIT licence, so you can use it in personal and commercial projects for free.</p></div>
+          <div class="card faq"><h3>How do I show a toast notification in JavaScript?</h3><p>Import it (or load the script tag build) and call <code>toast.success('Profile saved')</code>. There are also <code>error</code>, <code>info</code>, <code>warning</code> and <code>loading</code> helpers and a plain <code>toast()</code>.</p></div>
+          <div class="card faq"><h3>Can it show a loading toast while a request runs?</h3><p>Yes. <code>toast.promise()</code> shows a loading toast and turns it into a success or error toast when your promise settles.</p></div>
+          <div class="card faq"><h3>Are the toasts accessible to screen readers?</h3><p>Yes. Toasts are announced through ARIA live regions, polite for most types and assertive for errors and warnings. Alt+T jumps to the newest toast and Escape closes it.</p></div>
+          <div class="card faq"><h3>Does it support right-to-left languages such as Urdu?</h3><p>Yes. It follows <code>&lt;html dir="rtl"&gt;</code> automatically, and each toast can set its own <code>dir</code> and <code>lang</code> for mixed pages.</p></div>
+          <div class="card faq"><h3>How big is it, and does it need jQuery?</h3><p>It has no dependencies. The minified build with styles included is under 6 kB min+gzip, and a test fails if a build goes over that budget.</p></div>
         </div>
       </div>
     </section>
