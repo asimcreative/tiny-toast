@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- `toast.configure({ hotkey })` now updates `aria-keyshortcuts` on stacks that are already open. Before, a changed hotkey kept announcing the old shortcut, and `hotkey: false` left a shortcut advertised that no longer worked.
+
 ## 1.0.2 - 2026-12-17
 
 ### Fixed
