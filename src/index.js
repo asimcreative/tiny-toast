@@ -132,12 +132,19 @@ export function createToaster(options) {
     document.addEventListener('visibilitychange', onVisibility);
   }
 
+  // Keep aria-keyshortcuts in step with the hotkey option, so assistive
+  // technology never advertises a shortcut that no longer works.
+  function keyshortcuts(node) {
+    if (cfg.hotkey) node.setAttribute('aria-keyshortcuts', cfg.hotkey.replace(/\b\w/g, (c) => c.toUpperCase()));
+    else node.removeAttribute('aria-keyshortcuts');
+  }
+
   function region(pos) {
     if (regions[pos]) return regions[pos];
     if (cfg.injectStyles) injectStyles(cfg.nonce);
     const node = el('section', ('tt-region ' + cfg.className).trim());
     node.setAttribute('aria-label', cfg.labels.region);
-    if (cfg.hotkey) node.setAttribute('aria-keyshortcuts', cfg.hotkey.replace(/\b\w/g, (c) => c.toUpperCase()));
+    keyshortcuts(node);
     node.dataset.position = pos;
     node.dataset.theme = cfg.theme;
     node.dir = direction();
@@ -413,6 +420,7 @@ export function createToaster(options) {
       regions[pos].node.dataset.theme = cfg.theme;
       regions[pos].node.dir = direction();
       regions[pos].node.setAttribute('aria-label', cfg.labels.region);
+      keyshortcuts(regions[pos].node);
     });
     return api;
   }

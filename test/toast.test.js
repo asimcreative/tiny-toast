@@ -275,6 +275,16 @@ test('the hotkey is configurable and can be disabled', () => {
   assert.notEqual(document.activeElement.className, 'tt');
 });
 
+test('configure keeps aria-keyshortcuts on open regions in step with the hotkey', () => {
+  toast('x', { persistent: true });
+  const region = $('.tt-region');
+  assert.equal(region.getAttribute('aria-keyshortcuts'), 'Alt+T');
+  toast.configure({ hotkey: 'ctrl+shift+k' });
+  assert.equal(region.getAttribute('aria-keyshortcuts'), 'Ctrl+Shift+K');
+  toast.configure({ hotkey: false });
+  assert.equal(region.hasAttribute('aria-keyshortcuts'), false);
+});
+
 test('maxVisible drops the oldest toast by default', () => {
   toast.configure({ maxVisible: 2 });
   const first = toast('1');

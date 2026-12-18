@@ -141,7 +141,7 @@ chat.info('Sara: are you free at 3?');
 | `toast.update(id, patch)` | `boolean` | Change the message, type or any option of an open toast. Re-arms the timer. `false` if it is gone. |
 | `toast.dismiss(id?)` | | Dismiss one toast, or all of them. |
 | `toast.isActive(id)` | `boolean` | Whether the toast is visible or queued. |
-| `toast.configure(options)` | toaster | Change global options. Open regions update their theme, direction and labels. |
+| `toast.configure(options)` | toaster | Change global options. Open regions update their theme, direction, labels and `aria-keyshortcuts`. |
 | `toast.destroy()` | | Remove every toast, region, live region and listener. |
 | `createToaster(options?)` | toaster | A new, independent toaster. |
 
