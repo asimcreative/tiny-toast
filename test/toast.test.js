@@ -137,6 +137,19 @@ test('pauses while a toast has keyboard focus', (t) => {
   assert.equal(item(id), null);
 });
 
+test('closing a toast with its close button does not leave later toasts paused', (t) => {
+  const first = toast('one');
+  const button = item(first).querySelector('.tt-close');
+  // A mouse click focuses the button; nothing had the focus before.
+  button.focus();
+  button.click();
+  assert.equal(item(first), null, 'the first toast is gone');
+
+  const second = toast('two', { duration: 1000 });
+  t.mock.timers.tick(1000);
+  assert.equal(toast.isActive(second), false, 'the second toast closes on time');
+});
+
 test('pauses while the page is hidden', (t) => {
   const id = toast('bg tab', { duration: 1000 });
   Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
