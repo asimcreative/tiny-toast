@@ -1,4 +1,4 @@
-/*! tiny-toast v1.0.2 | MIT License | (c) 2026 Muhammad Asim Saleem | https://github.com/asimcreative/tiny-toast */
+/*! tiny-toast v1.0.3 | MIT License | (c) 2026 Muhammad Asim Saleem | https://github.com/asimcreative/tiny-toast */
 // src/styles.js
 var dark = "--tt-bg:#151b26;--tt-fg:#eef2f7;--tt-muted:#a3adbd;--tt-border:rgba(255,255,255,.1);--tt-shadow:0 12px 32px -12px rgba(0,0,0,.7);--tt-success:#4ade80;--tt-error:#f87171;--tt-warning:#fbbf24;--tt-info:#60a5fa;--tt-loading:#a3adbd;--tt-focus:#60a5fa;color-scheme:dark";
 var css = `

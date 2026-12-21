@@ -1,4 +1,4 @@
-/*! tiny-toast v1.0.2 | MIT License | (c) 2026 Muhammad Asim Saleem | https://github.com/asimcreative/tiny-toast */
+/*! tiny-toast v1.0.3 | MIT License | (c) 2026 Muhammad Asim Saleem | https://github.com/asimcreative/tiny-toast */
 var X="--tt-bg:#151b26;--tt-fg:#eef2f7;--tt-muted:#a3adbd;--tt-border:rgba(255,255,255,.1);--tt-shadow:0 12px 32px -12px rgba(0,0,0,.7);--tt-success:#4ade80;--tt-error:#f87171;--tt-warning:#fbbf24;--tt-info:#60a5fa;--tt-loading:#a3adbd;--tt-focus:#60a5fa;color-scheme:dark",B=`
 .tt-region{--tt-bg:#fff;--tt-fg:#111827;--tt-muted:#4b5563;--tt-border:rgba(17,24,39,.12);--tt-shadow:0 12px 32px -14px rgba(17,24,39,.35);--tt-radius:12px;--tt-width:360px;--tt-gap:10px;--tt-offset:16px;--tt-z:2147483000;--tt-success:#15803d;--tt-error:#dc2626;--tt-warning:#b45309;--tt-info:#2563eb;--tt-loading:#6b7280;--tt-focus:#2563eb;position:fixed;z-index:var(--tt-z);width:min(var(--tt-width),calc(100vw - 2 * var(--tt-offset)));margin:0;padding:0;pointer-events:none;font-family:var(--tt-font,inherit);font-size:var(--tt-font-size,14px);line-height:1.45}
 .tt-region[data-theme=dark]{${X}}

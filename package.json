@@ -1,6 +1,6 @@
 {
   "name": "@asimcreative/tiny-toast",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Tiny, dependency-free toast notifications for any website: success, error, info, warning, loading and promise toasts with swipe to dismiss, stacking limits, ARIA live announcements, pause on hover and RTL (Urdu) support.",
   "type": "module",
   "main": "dist/tiny-toast.umd.js",
