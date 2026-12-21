@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 
 - `toast.configure({ hotkey })` now updates `aria-keyshortcuts` on stacks that are already open. Before, a changed hotkey kept announcing the old shortcut, and `hotkey: false` left a shortcut advertised that no longer worked.
+- After a toast was closed with its close button, later toasts in the same position could stay open forever. The focused button was removed without a `focusout` event, so the stack still counted as focused and its timers stayed paused.
 
 ## 1.0.2 - 2026-12-17
 

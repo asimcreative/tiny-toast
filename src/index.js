@@ -371,7 +371,7 @@ export function createToaster(options) {
       const next = items[at + 1] || items[at - 1];
       if (next) next.focus();
       else if (lastFocus && lastFocus.isConnected) lastFocus.focus();
-      else node.blur();
+      else document.activeElement.blur();
     }
     node.dataset.state = 'closing';
     let removed = false;
@@ -379,12 +379,12 @@ export function createToaster(options) {
       if (removed) return;
       removed = true;
       node.remove();
-      // mouseleave never fires if the toast under the pointer disappears,
-      // so check the real hover state before keeping timers paused.
-      if (r.hover && !hovered(r.node)) {
-        r.hover = false;
-        sync(t.pos);
-      }
+      // mouseleave and focusout may never fire if the toast under the pointer
+      // or with the focus disappears, so check the real state before keeping
+      // timers paused.
+      if (r.hover && !hovered(r.node)) r.hover = false;
+      if (r.focus && !r.node.contains(document.activeElement)) r.focus = false;
+      sync(t.pos);
     };
     if (reducedMotion()) done();
     else {

@@ -495,7 +495,7 @@ var __lib = (() => {
         const next = items[at + 1] || items[at - 1];
         if (next) next.focus();
         else if (lastFocus && lastFocus.isConnected) lastFocus.focus();
-        else node.blur();
+        else document.activeElement.blur();
       }
       node.dataset.state = "closing";
       let removed = false;
@@ -503,10 +503,9 @@ var __lib = (() => {
         if (removed) return;
         removed = true;
         node.remove();
-        if (r.hover && !hovered(r.node)) {
-          r.hover = false;
-          sync(t.pos);
-        }
+        if (r.hover && !hovered(r.node)) r.hover = false;
+        if (r.focus && !r.node.contains(document.activeElement)) r.focus = false;
+        sync(t.pos);
       };
       if (reducedMotion()) done();
       else {
