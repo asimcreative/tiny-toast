@@ -333,6 +333,22 @@ test('update changes an open toast and re-arms its timer', (t) => {
   assert.equal(toast.update(id, { message: 'gone' }), false);
 });
 
+test('update keeps the keyboard focus inside the toast', () => {
+  const id = toast.loading('Uploading');
+  item(id).querySelector('.tt-close').focus();
+  toast.update(id, { type: 'success', message: 'Uploaded' });
+  assert.equal(document.activeElement, item(id).querySelector('.tt-close'), 'on the new close button');
+
+  toast.update(id, { closeButton: false });
+  assert.equal(document.activeElement, item(id), 'on the toast when the button is gone');
+
+  const field = document.createElement('input');
+  toast.update(id, { message: field });
+  field.focus();
+  toast.update(id, { title: 'Rename' });
+  assert.equal(document.activeElement, field, 'on a control that is still in the message');
+});
+
 test('showing with an existing id updates instead of duplicating', () => {
   toast('Saving', { id: 'save', type: 'loading' });
   toast('Saved', { id: 'save', type: 'success' });

@@ -188,6 +188,10 @@ export function createToaster(options) {
   function render(t) {
     const o = t.opts;
     const node = t.node;
+    // Re-rendering replaces the content, which would drop the focus of someone
+    // who is on the close button or on a control in the message.
+    const active = document.activeElement;
+    const refocus = active !== node && node.contains(active);
     node.className = ('tt ' + (o.className || '')).trim();
     node.dataset.type = o.type;
     // Per-toast direction and language, e.g. { dir: 'rtl', lang: 'ur' } for
@@ -228,6 +232,11 @@ export function createToaster(options) {
       btn.innerHTML = icons.close;
       btn.addEventListener('click', (e) => { e.stopPropagation(); dismiss(t.id); });
       node.appendChild(btn);
+    }
+
+    if (refocus) {
+      const close = active.className === 'tt-close' && node.querySelector('.tt-close');
+      (node.contains(active) ? active : close || node).focus();
     }
   }
 
