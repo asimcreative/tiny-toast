@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - `toast.configure({ hotkey })` now updates `aria-keyshortcuts` on stacks that are already open. Before, a changed hotkey kept announcing the old shortcut, and `hotkey: false` left a shortcut advertised that no longer worked.
 - After a toast was closed with its close button, later toasts in the same position could stay open forever. The focused button was removed without a `focusout` event, so the stack still counted as focused and its timers stayed paused.
+- Updating a toast (also when a `toast.promise()` settles) dropped the keyboard focus to the page when it was on the close button or on a control in the message. The focus now stays inside the toast.
 
 ## 1.0.2 - 2026-12-17
 

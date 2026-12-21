@@ -332,6 +332,8 @@ var __lib = (() => {
     function render(t) {
       const o = t.opts;
       const node = t.node;
+      const active = document.activeElement;
+      const refocus = active !== node && node.contains(active);
       node.className = ("tt " + (o.className || "")).trim();
       node.dataset.type = o.type;
       if (o.dir) node.dir = o.dir;
@@ -369,6 +371,10 @@ var __lib = (() => {
           dismiss(t.id);
         });
         node.appendChild(btn);
+      }
+      if (refocus) {
+        const close = active.className === "tt-close" && node.querySelector(".tt-close");
+        (node.contains(active) ? active : close || node).focus();
       }
     }
     function announce(t) {
