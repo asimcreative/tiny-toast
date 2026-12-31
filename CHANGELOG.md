@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## 1.0.3 - 2026-12-21
 
+Published to npm as `@asimcreative/tiny-toast`.
+
 ### Fixed
 
 - `toast.configure({ hotkey })` now updates `aria-keyshortcuts` on stacks that are already open. Before, a changed hotkey kept announcing the old shortcut, and `hotkey: false` left a shortcut advertised that no longer worked.
