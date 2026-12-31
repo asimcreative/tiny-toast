@@ -4,11 +4,11 @@ tiny-toast is a free, open-source toast notification library for websites that s
 
 Success, error, info, warning, loading and promise toasts with swipe to dismiss, stacking limits, screen reader announcements, pause on hover and right-to-left (Urdu) support, all under 6 kB min+gzip.
 
-[![CI](https://github.com/asimcreative/tiny-toast/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/tiny-toast/actions/workflows/ci.yml) [![size](https://img.shields.io/badge/min%2Bgzip-under%206%20kB-00a67d.svg)](#size) [![dependencies](https://img.shields.io/badge/dependencies-0-00a67d.svg)](package.json) [![types](https://img.shields.io/badge/types-included-3178c6.svg)](types/index.d.ts) [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/asimcreative/tiny-toast/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/tiny-toast/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/@asimcreative/tiny-toast.svg)](https://www.npmjs.com/package/@asimcreative/tiny-toast) [![size](https://img.shields.io/badge/min%2Bgzip-under%206%20kB-00a67d.svg)](#size) [![dependencies](https://img.shields.io/badge/dependencies-0-00a67d.svg)](package.json) [![types](https://img.shields.io/badge/types-included-3178c6.svg)](types/index.d.ts) [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Live demo and playground:** https://asimcreative.github.io/tiny-toast/
 
-**Install:** `npm install github:asimcreative/tiny-toast`
+**Install:** `npm install @asimcreative/tiny-toast`
 
 [![tiny-toast demo page showing a success toast and a loading toast in the bottom-right corner](docs/screenshot.webp)](https://asimcreative.github.io/tiny-toast/)
 
@@ -42,10 +42,8 @@ toast.promise(saveSettings(), {
 ## Install
 
 ```bash
-npm install github:asimcreative/tiny-toast
+npm install @asimcreative/tiny-toast
 ```
-
-Not on npm yet, so npm installs it straight from GitHub.
 
 ```js
 import toast, { createToaster } from '@asimcreative/tiny-toast';
